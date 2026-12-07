@@ -1,0 +1,426 @@
+{
+  "info": {
+    "_postman_id": "1f9a0d2a-367b-4a59-9845-6f0e8a8380c5",
+    "name": "Gadget Library API - Kelompok 8 (8 Test Cases) Copy",
+    "description": "Collection berisi 8 test case otomatis. Semua variabel sudah tersedia di tab Variables collection ini sehingga TIDAK perlu import Environment terpisah. Isi apiKey, adminPassword, dan readerPassword sebelum menjalankan Runner. Token, storeId, dan testGadgetId akan disimpan otomatis oleh test script. Jalankan request sesuai urutan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58557179",
+    "_collection_link": "https://go.postman.co/collection/58557179-1f9a0d2a-367b-4a59-9845-6f0e8a8380c5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Login Admin - simpan token otomatis",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login Admin berhasil (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Token Admin tersimpan\", function () { const d = pm.response.json(); pm.expect(d.accessToken || d.token).to.be.a('string').and.not.empty; pm.collectionVariables.set('adminToken', d.accessToken || d.token); pm.expect(d.user.role).to.eql('admin'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v2/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. GET Stores - simpan storeId untuk data uji",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Daftar Stores berhasil (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Store tersedia dan storeId tersimpan\", function () { const d = pm.response.json(); pm.expect(d.data).to.be.an('array').that.is.not.empty; pm.collectionVariables.set('storeId', String(d.data[0].id)); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v2/stores",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "stores"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. GET Semua Gadget sebagai Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dapat membaca gadget (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Respons berisi daftar gadget\", function () { const d = pm.response.json(); pm.expect(d.data).to.be.an('array'); pm.expect(d.total).to.be.a('number'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v2/gadgets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "gadgets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. POST Tambah Gadget sebagai Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin berhasil menambah gadget (201)\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"ID gadget uji tersimpan otomatis\", function () { const d = pm.response.json(); pm.expect(d.data).to.be.an('object'); pm.expect(d.data.id).to.exist; pm.collectionVariables.set('testGadgetId', String(d.data.id)); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"Postman Test Gadget\",\n  \"manufacturer\": \"Postman QA\",\n  \"operatingSystem\": \"Android\",\n  \"price\": {\n    \"amount\": 1250000,\n    \"currency\": \"IDR\"\n  },\n  \"storeId\": {{storeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v2/gadgets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "gadgets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. GET Detail Gadget hasil POST",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Detail gadget berhasil dibaca (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Data detail sesuai gadget uji\", function () { const d = pm.response.json(); pm.expect(String(d.data.id)).to.eql(pm.collectionVariables.get('testGadgetId')); pm.expect(d.data.model).to.eql('Postman Test Gadget'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v2/gadgets/{{testGadgetId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "gadgets",
+            "{{testGadgetId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Login Reader - simpan token otomatis",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login Reader berhasil (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Token Reader tersimpan\", function () { const d = pm.response.json(); pm.expect(d.accessToken || d.token).to.be.a('string').and.not.empty; pm.collectionVariables.set('readerToken', d.accessToken || d.token); pm.expect(d.user.role).to.eql('reader'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{readerEmail}}\",\n  \"password\": \"{{readerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v2/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. NEGATIF - Reader dilarang menambah gadget (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reader ditolak saat mencoba POST (403)\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Server mengirim pesan penolakan\", function () { const d = pm.response.json(); pm.expect(d.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{readerToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"Postman Test Gadget\",\n  \"manufacturer\": \"Postman QA\",\n  \"operatingSystem\": \"Android\",\n  \"price\": {\n    \"amount\": 1250000,\n    \"currency\": \"IDR\"\n  },\n  \"storeId\": {{storeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v2/gadgets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "gadgets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. NEGATIF - GET Gadget tanpa API Key (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request tanpa API Key ditolak (401)\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Server mengirim pesan autentikasi\", function () { const d = pm.response.json(); pm.expect(d.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v2/gadgets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v2",
+            "gadgets"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": "ISI_API_KEY_DARI_ENV"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@gadgetlibrary.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "ISI_PASSWORD_ADMIN_DARI_ENV"
+    },
+    {
+      "key": "readerEmail",
+      "value": "reader@gadgetlibrary.local"
+    },
+    {
+      "key": "readerPassword",
+      "value": "ISI_PASSWORD_READER_DARI_ENV"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "readerToken",
+      "value": ""
+    },
+    {
+      "key": "storeId",
+      "value": ""
+    },
+    {
+      "key": "testGadgetId",
+      "value": ""
+    }
+  ]
+}
