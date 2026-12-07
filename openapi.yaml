@@ -1,0 +1,993 @@
+openapi: 3.0.3
+
+info:
+  title: Gadget Library API - Kelompok 8
+  description: |
+    Dokumentasi REST API Gadget Library Kelompok 8.
+    API menggunakan API Key dan Bearer Token.
+    Login menggunakan API Key.
+    Role admin dapat membaca dan mengubah data.
+    Role reader hanya dapat membaca data.
+    API V1 dipertahankan untuk kompatibilitas dan berstatus deprecated.
+  version: 2.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local Development Server
+
+security:
+  - ApiKeyAuth: []
+    BearerAuth: []
+
+tags:
+  - name: Authentication
+    description: Autentikasi dan login pengguna
+  - name: Gadgets
+    description: Pengelolaan data gadget
+  - name: Stores
+    description: Data toko dan relasi gadget
+  - name: External APIs
+    description: Integrasi Open Library dan DummyJSON
+  - name: Deprecated V1
+    description: Endpoint versi lama yang sudah deprecated
+
+paths:
+
+  /v2/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login pengguna
+      description: Login menggunakan email dan password untuk mendapatkan Bearer Token.
+      operationId: login
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: admin@gadgetlibrary.local
+              password: Admin123!
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '405':
+          description: Method tidak diizinkan
+
+  /v2/gadgets:
+    get:
+      tags:
+        - Gadgets
+      summary: Mendapatkan seluruh gadget
+      operationId: listGadgets
+      parameters:
+        - name: manufacturer
+          in: query
+          description: Filter berdasarkan produsen gadget
+          required: false
+          schema:
+            type: string
+          example: Samsung
+        - name: storeId
+          in: query
+          description: Filter berdasarkan ID toko
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Daftar gadget berhasil ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - Gadgets
+      summary: Menambahkan gadget baru
+      description: Hanya pengguna dengan role admin yang dapat menambahkan gadget.
+      operationId: createGadget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GadgetInput'
+            example:
+              model: Galaxy A55
+              manufacturer: Samsung
+              operatingSystem: Android
+              price:
+                amount: 5999000
+                currency: IDR
+              storeId: 1
+      responses:
+        '201':
+          description: Gadget berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /v2/gadgets/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+
+    get:
+      tags:
+        - Gadgets
+      summary: Mendapatkan detail gadget
+      operationId: getGadget
+      responses:
+        '200':
+          description: Detail gadget berhasil ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Gadgets
+      summary: Memperbarui data gadget
+      description: Hanya admin yang dapat memperbarui gadget.
+      operationId: updateGadget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GadgetInput'
+      responses:
+        '200':
+          description: Gadget berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Gadgets
+      summary: Menghapus gadget
+      description: Hanya admin yang dapat menghapus gadget.
+      operationId: deleteGadget
+      responses:
+        '200':
+          description: Gadget berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/gadgets/{id}/books:
+    get:
+      tags:
+        - External APIs
+      summary: Mendapatkan buku terkait gadget
+      description: Mengambil rekomendasi buku melalui Open Library berdasarkan sistem operasi gadget.
+      operationId: getBooksForGadget
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - name: q
+          in: query
+          required: false
+          description: Kata kunci pencarian buku
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          description: Jumlah maksimum hasil pencarian
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 5
+      responses:
+        '200':
+          description: Hasil pencarian buku atau fallback jika API eksternal tidak tersedia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetBooksResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/stores:
+    get:
+      tags:
+        - Stores
+      summary: Mendapatkan seluruh toko
+      operationId: listStores
+      responses:
+        '200':
+          description: Daftar toko berhasil ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/stores/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags:
+        - Stores
+      summary: Mendapatkan detail toko dan gadget terkait
+      operationId: getStore
+      responses:
+        '200':
+          description: Detail toko berhasil ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/stores/{id}/gadgets:
+    get:
+      tags:
+        - Stores
+      summary: Mendapatkan gadget berdasarkan toko
+      operationId: listStoreGadgets
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Daftar gadget pada toko
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreGadgetListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/external/books:
+    get:
+      tags:
+        - External APIs
+      summary: Mencari buku melalui Open Library
+      operationId: searchExternalBooks
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Kata kunci pencarian buku
+          schema:
+            type: string
+            default: programming
+            maxLength: 100
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 5
+      responses:
+        '200':
+          description: Hasil pencarian buku
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalBooksResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/external/products:
+    get:
+      tags:
+        - External APIs
+      summary: Mencari produk melalui DummyJSON
+      operationId: searchExternalProducts
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Kata kunci pencarian produk
+          schema:
+            type: string
+            default: phone
+            maxLength: 100
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+            default: 10
+      responses:
+        '200':
+          description: Hasil pencarian produk
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalProductsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v1/gadgets:
+    get:
+      tags:
+        - Deprecated V1
+      summary: Mendapatkan daftar gadget versi V1
+      description: Endpoint V1 dipertahankan untuk kompatibilitas dan telah deprecated. Gunakan V2.
+      operationId: listGadgetsV1
+      deprecated: true
+      parameters:
+        - name: brand
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Daftar gadget versi V1
+          headers:
+            Deprecation:
+              schema:
+                type: string
+              example: "true"
+            Sunset:
+              schema:
+                type: string
+              example: "Fri, 31 Dec 2027 23:59:59 GMT"
+            Link:
+              schema:
+                type: string
+              example: '</v2/gadgets>; rel="successor-version"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetV1ListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v1/gadgets/{id}:
+    get:
+      tags:
+        - Deprecated V1
+      summary: Mendapatkan detail gadget versi V1
+      description: Gunakan GET /v2/gadgets/{id} untuk format terbaru.
+      operationId: getGadgetV1
+      deprecated: true
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Detail gadget versi V1
+          headers:
+            Deprecation:
+              schema:
+                type: string
+              example: "true"
+            Sunset:
+              schema:
+                type: string
+              example: "Fri, 31 Dec 2027 23:59:59 GMT"
+            Link:
+              schema:
+                type: string
+              example: '</v2/gadgets>; rel="successor-version"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GadgetV1'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/gadgets/{id}/books:
+    get:
+      tags:
+        - Deprecated V1
+      summary: Mendapatkan buku terkait gadget versi V1
+      description: Gunakan GET /v2/gadgets/{id}/books untuk format terbaru.
+      operationId: getBooksForGadgetV1
+      deprecated: true
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Hasil pencarian buku versi V1
+          headers:
+            Deprecation:
+              schema:
+                type: string
+              example: "true"
+            Sunset:
+              schema:
+                type: string
+              example: "Fri, 31 Dec 2027 23:59:59 GMT"
+            Link:
+              schema:
+                type: string
+              example: '</v2/gadgets>; rel="successor-version"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1GadgetBooksResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          description: Open Library gagal merespons
+
+components:
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: API Key wajib dikirim melalui header x-api-key.
+
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Signed Token
+      description: Token HMAC-SHA256 yang diperoleh dari endpoint login.
+
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: ID numerik resource
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+
+  responses:
+    BadRequest:
+      description: Request atau parameter tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ValidationError:
+      description: Validasi input gagal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+
+    Unauthorized:
+      description: API Key atau Bearer Token tidak ada, tidak valid, atau kedaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Pengguna tidak memiliki hak akses
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: API Key tidak ada atau tidak valid
+
+    ValidationError:
+      type: object
+      required:
+        - error
+        - details
+      properties:
+        error:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 1024
+          writeOnly: true
+
+    LoginResponse:
+      type: object
+      required:
+        - message
+        - tokenType
+        - expiresIn
+        - accessToken
+        - user
+      properties:
+        message:
+          type: string
+          example: Login berhasil
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+          description: Masa berlaku token dalam detik
+          example: 3600
+        accessToken:
+          type: string
+          description: Token bertanda tangan HMAC-SHA256
+        token:
+          type: string
+          description: Alias accessToken
+        user:
+          type: object
+          required:
+            - id
+            - email
+            - role
+          properties:
+            id:
+              type: integer
+            email:
+              type: string
+              format: email
+            role:
+              type: string
+              enum:
+                - admin
+                - reader
+
+    Price:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - IDR
+          example: IDR
+
+    PriceInput:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - IDR
+          default: IDR
+
+    Store:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - city
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+
+    Gadget:
+      type: object
+      required:
+        - id
+        - model
+        - manufacturer
+        - operatingSystem
+        - price
+        - storeId
+        - store
+      properties:
+        id:
+          type: integer
+        model:
+          type: string
+        manufacturer:
+          type: string
+        operatingSystem:
+          type: string
+        price:
+          $ref: '#/components/schemas/Price'
+        storeId:
+          type: integer
+        store:
+          allOf:
+            - $ref: '#/components/schemas/Store'
+          nullable: true
+
+    GadgetInput:
+      type: object
+      required:
+        - model
+        - manufacturer
+        - operatingSystem
+        - price
+        - storeId
+      properties:
+        model:
+          type: string
+          minLength: 1
+        manufacturer:
+          type: string
+          minLength: 1
+        operatingSystem:
+          type: string
+          minLength: 1
+        price:
+          $ref: '#/components/schemas/PriceInput'
+        storeId:
+          type: integer
+          minimum: 1
+
+    GadgetListResponse:
+      type: object
+      required:
+        - total
+        - data
+      properties:
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gadget'
+
+    GadgetResponse:
+      type: object
+      required:
+        - message
+        - data
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Gadget'
+
+    GadgetDetailResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Gadget'
+
+    StoreListResponse:
+      type: object
+      required:
+        - total
+        - data
+      properties:
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Store'
+
+    StoreDetailResponse:
+      type: object
+      required:
+        - data
+        - total_gadgets
+        - gadgets
+      properties:
+        data:
+          $ref: '#/components/schemas/Store'
+        total_gadgets:
+          type: integer
+        gadgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gadget'
+
+    StoreGadgetListResponse:
+      type: object
+      required:
+        - store
+        - total
+        - data
+      properties:
+        store:
+          $ref: '#/components/schemas/Store'
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gadget'
+
+    GadgetV1:
+      type: object
+      required:
+        - id
+        - name
+        - brand
+        - os
+        - price
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brand:
+          type: string
+        os:
+          type: string
+        price:
+          type: number
+
+    GadgetV1ListResponse:
+      type: object
+      required:
+        - total
+        - data
+      properties:
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/GadgetV1'
+
+    V1GadgetBooksResponse:
+      type: object
+      properties:
+        gadget:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            os:
+              type: string
+        search_topic:
+          type: string
+        total_results:
+          type: integer
+        books:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              authors:
+                type: array
+                items:
+                  type: string
+              first_publish_year:
+                type: integer
+                nullable: true
+              url:
+                type: string
+                nullable: true
+
+    GadgetBooksResponse:
+      type: object
+      properties:
+        gadget:
+          type: object
+          properties:
+            id:
+              type: integer
+            model:
+              type: string
+            operatingSystem:
+              type: string
+        source:
+          type: string
+          example: Open Library
+        available:
+          type: boolean
+        query:
+          type: string
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              authors:
+                type: array
+                items:
+                  type: string
+              first_publish_year:
+                type: integer
+                nullable: true
+              url:
+                type: string
+                nullable: true
+        message:
+          type: string
+
+    ExternalBooksResponse:
+      type: object
+      properties:
+        source:
+          type: string
+          example: Open Library
+        available:
+          type: boolean
+        query:
+          type: string
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              authors:
+                type: array
+                items:
+                  type: string
+              firstPublishYear:
+                type: integer
+                nullable: true
+              editionCount:
+                type: integer
+              coverId:
+                type: integer
+                nullable: true
+              url:
+                type: string
+                nullable: true
+        message:
+          type: string
+
+    ExternalProductsResponse:
+      type: object
+      properties:
+        source:
+          type: string
+          example: DummyJSON
+        available:
+          type: boolean
+        query:
+          type: string
+        total:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              description:
+                type: string
+              category:
+                type: string
+              brand:
+                type: string
+                nullable: true
+              price:
+                type: number
+                nullable: true
+              rating:
+                type: number
+                nullable: true
+              stock:
+                type: integer
+                nullable: true
+              thumbnail:
+                type: string
+                nullable: true
+        message:
+          type: string
