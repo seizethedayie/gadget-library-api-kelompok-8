@@ -1,3 +1,4 @@
+
 const http = require("http");
 const fs = require("fs/promises");
 const path = require("path");
@@ -12,6 +13,7 @@ console.log("1. Nurul Asma - F5512520078");
 
 const PORT = 3000;
 const DATA_FILE = path.join(__dirname, "data", "gadgets.json");
+const STORE_FILE = path.join(__dirname, "data", "stores.json");
 
 // ==========================================
 // HELPER RESPONSE
@@ -43,10 +45,22 @@ async function simpanData(data) {
   await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
+// Tambahan: membaca data Store
+async function bacaStores() {
+  const isi = await fs.readFile(STORE_FILE, "utf-8");
+  return JSON.parse(isi);
+}
+
+// Tambahan: memeriksa keberadaan Store
+async function storeTersedia(storeId) {
+  const stores = await bacaStores();
+  return stores.some((store) => store.id === storeId);
+}
+
 // ==========================================
 // VALIDASI REQUEST BODY
 // ==========================================
-const FIELD_WAJIB = ["name", "brand", "os", "price"];
+const FIELD_WAJIB = ["name", "brand", "os", "price", "storeId"];
 
 function buatError(statusCode, pesan) {
   const err = new Error(pesan);
@@ -99,6 +113,10 @@ function cekFieldWajib(input) {
         !Number.isFinite(input[field]) ||
         input[field] < 0
       );
+    }
+
+    if (field === "storeId") {
+      return !Number.isInteger(input[field]) || input[field] < 1;
     }
 
     return (
@@ -165,6 +183,14 @@ async function tambahGadget(req, res) {
     );
   }
 
+  if (!(await storeTersedia(input.storeId))) {
+    return kirimError(
+      res,
+      400,
+      "storeId harus merujuk pada store yang tersedia"
+    );
+  }
+
   const data = await bacaData();
 
   const idBaru =
@@ -178,6 +204,7 @@ async function tambahGadget(req, res) {
     brand: input.brand.trim(),
     os: input.os.trim(),
     price: input.price,
+    storeId: input.storeId,
   };
 
   data.push(item);
@@ -204,6 +231,14 @@ async function ubahGadget(req, res, id) {
     );
   }
 
+  if (!(await storeTersedia(input.storeId))) {
+    return kirimError(
+      res,
+      400,
+      "storeId harus merujuk pada store yang tersedia"
+    );
+  }
+
   const data = await bacaData();
   const index = data.findIndex((gadget) => gadget.id === id);
 
@@ -221,6 +256,7 @@ async function ubahGadget(req, res, id) {
     brand: input.brand.trim(),
     os: input.os.trim(),
     price: input.price,
+    storeId: input.storeId,
   };
 
   await simpanData(data);
@@ -334,13 +370,112 @@ async function cariBukuTerkait(req, res, id) {
 }
 
 // ==========================================
+// RESOURCE STORE DAN RELASI GADGET
+// ==========================================
+
+// GET /stores
+async function daftarStore(req, res) {
+  const stores = await bacaStores();
+
+  return kirimJSON(res, 200, {
+    total: stores.length,
+    data: stores,
+  });
+}
+
+// GET /stores/:id
+async function detailStore(req, res, id) {
+  const stores = await bacaStores();
+  const store = stores.find((item) => item.id === id);
+
+  if (!store) {
+    return kirimError(
+      res,
+      404,
+      `Store dengan id ${id} tidak ditemukan`
+    );
+  }
+
+  const gadgets = await bacaData();
+  const terkait = gadgets.filter((item) => item.storeId === id);
+
+  return kirimJSON(res, 200, {
+    data: store,
+    total_gadgets: terkait.length,
+    gadgets: terkait,
+  });
+}
+
+// GET /stores/:id/gadgets
+async function daftarGadgetStore(req, res, id) {
+  const stores = await bacaStores();
+  const store = stores.find((item) => item.id === id);
+
+  if (!store) {
+    return kirimError(
+      res,
+      404,
+      `Store dengan id ${id} tidak ditemukan`
+    );
+  }
+
+  const gadgets = await bacaData();
+  const terkait = gadgets.filter((item) => item.storeId === id);
+
+  return kirimJSON(res, 200, {
+    store,
+    total: terkait.length,
+    data: terkait,
+  });
+}
+
+// ==========================================
 // ROUTER
 // ==========================================
 async function router(req, res) {
   const url = new URL(req.url, "http://localhost");
   const segmen = url.pathname.split("/").filter(Boolean);
 
-  // Endpoint hanya menerima /gadgets atau turunannya
+  // ROUTE STORE
+  if (segmen[0] === "stores") {
+    if (req.method !== "GET") {
+      res.setHeader("Allow", "GET");
+      return kirimError(
+        res,
+        405,
+        `Method ${req.method} tidak didukung pada endpoint Store`
+      );
+    }
+
+    if (segmen.length === 1) {
+      return daftarStore(req, res);
+    }
+
+    if (
+      segmen.length === 2 ||
+      (segmen.length === 3 && segmen[2] === "gadgets")
+    ) {
+      const storeId = Number(segmen[1]);
+
+      if (!Number.isInteger(storeId) || storeId < 1) {
+        return kirimError(
+          res,
+          400,
+          "id harus berupa bilangan bulat positif"
+        );
+      }
+
+      if (segmen.length === 2) {
+        return detailStore(req, res, storeId);
+      }
+
+      return daftarGadgetStore(req, res, storeId);
+    }
+
+    return kirimError(res, 404, "Endpoint tidak ditemukan");
+  }
+
+  // Endpoint Gadget tetap menggunakan route yang sudah ada
   if (segmen[0] !== "gadgets") {
     return kirimError(res, 404, "Endpoint tidak ditemukan");
   }
