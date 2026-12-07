@@ -1,79 +1,112 @@
 [
   {
     "id": 1,
-    "name": "Smartphone X",
-    "brand": "Brand Y",
-    "os": "Android",
-    "price": 5000000
+    "model": "Galaxy A55",
+    "manufacturer": "Samsung",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 5999000,
+      "currency": "IDR"
+    },
+    "storeId": 1
   },
   {
     "id": 2,
-    "name": "iPhone 16 Pro",
-    "brand": "Apple",
-    "os": "iOS",
-    "price": 18499000
+    "model": "iPhone 15",
+    "manufacturer": "Apple",
+    "operatingSystem": "iOS",
+    "price": {
+      "amount": 13999000,
+      "currency": "IDR"
+    },
+    "storeId": 2
   },
   {
     "id": 3,
-    "name": "Samsung Galaxy S25",
-    "brand": "Samsung",
-    "os": "Android",
-    "price": 14999000
+    "model": "Redmi Note 14 Pro",
+    "manufacturer": "Xiaomi",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 4299000,
+      "currency": "IDR"
+    },
+    "storeId": 1
   },
   {
     "id": 4,
-    "name": "Samsung Galaxy A56",
-    "brand": "Samsung",
-    "os": "Android",
-    "price": 5999000
+    "model": "Galaxy S24 FE",
+    "manufacturer": "Samsung",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 9999000,
+      "currency": "IDR"
+    },
+    "storeId": 2
   },
   {
     "id": 5,
-    "name": "ASUS ROG Phone 8",
-    "brand": "ASUS",
-    "os": "Android",
-    "price": 10999000
+    "model": "Pixel 9",
+    "manufacturer": "Google",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 13999000,
+      "currency": "IDR"
+    },
+    "storeId": 1
   },
   {
     "id": 6,
-    "name": "Xiaomi 14T",
-    "brand": "Xiaomi",
-    "os": "Android",
-    "price": 6499000
+    "model": "Reno12 5G",
+    "manufacturer": "OPPO",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 6999000,
+      "currency": "IDR"
+    },
+    "storeId": 2
   },
   {
     "id": 7,
-    "name": "OPPO Reno13",
-    "brand": "OPPO",
-    "os": "Android",
-    "price": 4999000
+    "model": "V40",
+    "manufacturer": "vivo",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 6499000,
+      "currency": "IDR"
+    },
+    "storeId": 1
   },
   {
     "id": 8,
-    "name": "MacBook Air M4",
-    "brand": "Apple",
-    "os": "macOS",
-    "price": 17999000
+    "model": "POCO X6 Pro",
+    "manufacturer": "Xiaomi",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 4799000,
+      "currency": "IDR"
+    },
+    "storeId": 2
   },
   {
     "id": 9,
-    "name": "ASUS Vivobook Go 14",
-    "brand": "ASUS",
-    "os": "Windows",
-    "price": 6999000
+    "model": "iPhone 16",
+    "manufacturer": "Apple",
+    "operatingSystem": "iOS",
+    "price": {
+      "amount": 15999000,
+      "currency": "IDR"
+    },
+    "storeId": 1
   },
   {
     "id": 10,
-    "name": "Lenovo IdeaPad Slim 3",
-    "brand": "Lenovo",
-    "os": "Windows",
-    "price": 7499000
-  },
-  {
-    "id": 11,
-    "name": "Samsung",
-    "brand": "Samsung",
-    "os": "Android",
-    "price": 1200000
+    "model": "OnePlus 13",
+    "manufacturer": "OnePlus",
+    "operatingSystem": "Android",
+    "price": {
+      "amount": 14999000,
+      "currency": "IDR"
+    },
+    "storeId": 2
   }
 ]
