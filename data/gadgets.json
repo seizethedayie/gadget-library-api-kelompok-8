@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1,
+    "name": "Smartphone X",
+    "brand": "Brand Y",
+    "os": "Android",
+    "price": 5000000
+  },
+  {
+    "id": 2,
+    "name": "iPhone 16 Pro",
+    "brand": "Apple",
+    "os": "iOS",
+    "price": 18499000
+  },
+  {
+    "id": 3,
+    "name": "Samsung Galaxy S25",
+    "brand": "Samsung",
+    "os": "Android",
+    "price": 14999000
+  },
+  {
+    "id": 4,
+    "name": "Samsung Galaxy A56",
+    "brand": "Samsung",
+    "os": "Android",
+    "price": 5999000
+  },
+  {
+    "id": 5,
+    "name": "ASUS ROG Phone 8",
+    "brand": "ASUS",
+    "os": "Android",
+    "price": 10999000
+  },
+  {
+    "id": 6,
+    "name": "Xiaomi 14T",
+    "brand": "Xiaomi",
+    "os": "Android",
+    "price": 6499000
+  },
+  {
+    "id": 7,
+    "name": "OPPO Reno13",
+    "brand": "OPPO",
+    "os": "Android",
+    "price": 4999000
+  },
+  {
+    "id": 8,
+    "name": "MacBook Air M4",
+    "brand": "Apple",
+    "os": "macOS",
+    "price": 17999000
+  },
+  {
+    "id": 9,
+    "name": "ASUS Vivobook Go 14",
+    "brand": "ASUS",
+    "os": "Windows",
+    "price": 6999000
+  },
+  {
+    "id": 10,
+    "name": "Lenovo IdeaPad Slim 3",
+    "brand": "Lenovo",
+    "os": "Windows",
+    "price": 7499000
+  },
+  {
+    "id": 11,
+    "name": "Samsung",
+    "brand": "Samsung",
+    "os": "Android",
+    "price": 1200000
+  }
+]
