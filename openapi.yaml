@@ -63,7 +63,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '405':
-          description: Method tidak diizinkan
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/gadgets:
     get:
@@ -98,6 +100,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
     post:
       tags:
@@ -122,6 +128,12 @@ paths:
       responses:
         '201':
           description: Gadget berhasil ditambahkan
+          headers:
+            Location:
+              description: URL relatif untuk melihat gadget yang baru dibuat
+              schema:
+                type: string
+              example: /v2/gadgets/4
           content:
             application/json:
               schema:
@@ -132,6 +144,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/gadgets/{id}:
     parameters:
@@ -155,6 +171,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
     put:
       tags:
@@ -183,6 +203,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
     delete:
       tags:
@@ -197,12 +221,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GadgetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/gadgets/{id}/books:
     get:
@@ -222,11 +252,9 @@ paths:
         - name: limit
           in: query
           required: false
-          description: Jumlah maksimum hasil pencarian
+          description: Jumlah maksimum hasil pencarian. Nilai yang tidak valid atau di luar rentang 1-20 akan menggunakan nilai default 5.
           schema:
             type: integer
-            minimum: 1
-            maximum: 20
             default: 5
       responses:
         '200':
@@ -241,6 +269,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/stores:
     get:
@@ -257,6 +287,10 @@ paths:
                 $ref: '#/components/schemas/StoreListResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/stores/{id}:
     parameters:
@@ -279,6 +313,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/stores/{id}/gadgets:
     get:
@@ -301,6 +339,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/external/books:
     get:
@@ -327,7 +369,7 @@ paths:
             default: 5
       responses:
         '200':
-          description: Hasil pencarian buku
+          description: Hasil pencarian buku. Jika Open Library tidak tersedia, server tetap mengembalikan HTTP 200 dengan available false dan data kosong.
           content:
             application/json:
               schema:
@@ -336,6 +378,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v2/external/products:
     get:
@@ -362,7 +408,7 @@ paths:
             default: 10
       responses:
         '200':
-          description: Hasil pencarian produk
+          description: Hasil pencarian produk. Jika DummyJSON tidak tersedia, server tetap mengembalikan HTTP 200 dengan available false dan data kosong.
           content:
             application/json:
               schema:
@@ -371,6 +417,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v1/gadgets:
     get:
@@ -408,6 +458,10 @@ paths:
                 $ref: '#/components/schemas/GadgetV1ListResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v1/gadgets/{id}:
     get:
@@ -445,6 +499,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v1/gadgets/{id}/books:
     get:
@@ -476,12 +534,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/V1GadgetBooksResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
         '502':
           description: Open Library gagal merespons
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
 components:
 
@@ -545,6 +613,25 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
 
+    MethodNotAllowed:
+      description: Method HTTP tidak didukung oleh endpoint. Header Allow berisi daftar method yang didukung.
+      headers:
+        Allow:
+          description: Daftar method HTTP yang didukung oleh endpoint
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: Terjadi kesalahan internal saat server memproses request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
   schemas:
 
     Error:
@@ -560,7 +647,6 @@ components:
       type: object
       required:
         - error
-        - details
       properties:
         error:
           type: string
@@ -582,7 +668,6 @@ components:
         password:
           type: string
           format: password
-          minLength: 8
           maxLength: 1024
           writeOnly: true
 
